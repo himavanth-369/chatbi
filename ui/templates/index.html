@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatBI</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app">
+
+  <!-- ============================= SIDEBAR ============================= -->
+  <aside class="sidebar">
+    <div class="brand">ChatBI</div>
+
+    <!-- Dataset -->
+    <section class="panel">
+      <h2 class="panel-title">Dataset</h2>
+
+      <div id="dataset-empty" class="panel-empty">
+        <p class="empty-copy">No dataset loaded.</p>
+        <button id="btn-upload" class="btn btn-primary">Upload CSV / XLSX</button>
+        <button id="btn-sample" class="btn btn-ghost">Use sample data</button>
+        <input type="file" id="file-input" accept=".csv,.xlsx,.xls,.tsv" hidden>
+      </div>
+
+      <div id="dataset-loaded" class="panel-filled hidden">
+        <p class="field-name" id="dataset-filename">&mdash;</p>
+        <p class="field-meta" id="dataset-stats">&mdash;</p>
+
+        <details class="disclosure-inline">
+          <summary>Column types</summary>
+          <div id="dataset-columns" class="column-type-list"></div>
+        </details>
+
+        <div class="btn-row">
+          <button id="btn-reload-dataset" class="btn btn-ghost btn-small">Reload</button>
+          <button id="btn-change-dataset" class="btn btn-ghost btn-small">Change</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Model -->
+    <section class="panel">
+      <h2 class="panel-title">Model</h2>
+
+      <div id="model-status" class="model-status">
+        <span class="status-dot status-dot--not-loaded"></span>
+        <span id="model-status-text">Not loaded</span>
+      </div>
+      <p id="model-status-detail" class="field-error hidden"></p>
+
+      <div id="current-model-card" class="current-model-card hidden">
+        <p class="field-name" id="current-model-filename">&mdash;</p>
+        <p class="field-path" id="current-model-path">&mdash;</p>
+        <p class="field-meta" id="current-model-meta">&mdash;</p>
+        <button id="btn-unload-model" class="btn btn-ghost btn-small">Unload model</button>
+      </div>
+
+      <form id="load-model-form" class="load-model-form">
+        <label class="field-label" for="model-path-input">Model file</label>
+        <p class="field-help">Path to a compatible GGUF model.</p>
+        <input type="text" id="model-path-input" placeholder="D:\AI\Models\qwen3-4b-q4_k_m.gguf" autocomplete="off" spellcheck="false">
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary btn-small">Load model</button>
+          <button type="button" id="btn-choose-file" class="btn btn-ghost btn-small">Choose file</button>
+        </div>
+        <p id="model-load-error" class="field-error hidden"></p>
+      </form>
+
+      <details class="disclosure-inline">
+        <summary>Advanced</summary>
+
+        <p class="field-help field-help--spaced">Detected models</p>
+        <div id="model-list" class="model-list"></div>
+        <div class="btn-row">
+          <button id="btn-scan-models" class="btn btn-ghost btn-small">Rescan</button>
+        </div>
+        <form id="add-path-form" class="add-path-form">
+          <input type="text" id="add-path-input" placeholder="Add a folder to scan&hellip;" autocomplete="off" spellcheck="false">
+          <button type="submit" class="btn btn-ghost btn-small">Add</button>
+        </form>
+
+        <button id="btn-self-check" class="btn btn-ghost btn-small btn-block">Check local runtime</button>
+        <div id="self-check-result" class="self-check-result hidden"></div>
+      </details>
+    </section>
+
+    <button id="btn-settings" class="btn btn-ghost btn-block">Settings</button>
+  </aside>
+
+  <!-- ============================== MAIN =============================== -->
+  <main class="main">
+    <header class="main-header">
+      <div class="main-tabs">
+        <button id="tab-btn-chat" class="tab-btn active" data-tab="chat">Chat</button>
+        <button id="tab-btn-graph" class="tab-btn" data-tab="graph">Graph</button>
+      </div>
+      <button id="btn-clear-convo" class="btn btn-ghost btn-small">Clear conversation</button>
+    </header>
+
+    <section id="tab-chat" class="tab-panel">
+      <div id="chat-log" class="chat-log">
+        <div class="chat-welcome">
+          <p>Load a dataset to begin.</p>
+        </div>
+      </div>
+
+      <form id="chat-form" class="chat-input-bar">
+        <textarea id="chat-input" placeholder="Ask a question about your data&hellip;" rows="1" disabled></textarea>
+        <button type="submit" id="btn-send" class="btn btn-primary" disabled>Send</button>
+      </form>
+    </section>
+
+    <section id="tab-graph" class="tab-panel hidden">
+      <div class="graph-controls">
+        <div class="graph-field">
+          <label class="field-label" for="graph-group-col">Group by</label>
+          <select id="graph-group-col"></select>
+        </div>
+        <div class="graph-field">
+          <label class="field-label" for="graph-metric-col">Metric</label>
+          <select id="graph-metric-col"></select>
+        </div>
+        <div class="graph-field">
+          <label class="field-label" for="graph-agg">Aggregation</label>
+          <select id="graph-agg">
+            <option value="sum">Sum</option>
+            <option value="mean">Average</option>
+            <option value="count">Count</option>
+            <option value="max">Max</option>
+            <option value="min">Min</option>
+          </select>
+        </div>
+        <div class="graph-field">
+          <label class="field-label" for="graph-chart-type">Chart type</label>
+          <select id="graph-chart-type">
+            <option value="bar">Bar</option>
+            <option value="line">Line</option>
+            <option value="pie">Pie</option>
+          </select>
+        </div>
+        <button id="btn-build-graph" class="btn btn-primary btn-small" disabled>Generate</button>
+      </div>
+      <p id="graph-error" class="field-error hidden"></p>
+      <div id="graph-output" class="graph-output"></div>
+    </section>
+  </main>
+
+</div>
+
+<!-- ============================ SETTINGS MODAL ============================ -->
+<div id="settings-modal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>Settings</h2>
+      <button id="btn-close-settings" class="icon-btn" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body" id="settings-body"><!-- populated by JS --></div>
+    <div class="modal-footer">
+      <button id="btn-save-settings" class="btn btn-primary">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

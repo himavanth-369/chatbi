@@ -1,0 +1,23 @@
+models:
+  search_paths:
+  - ./local_models
+  selected: X:\models\qwen\Qwen3.5-4B-Q4_K_M.gguf
+  context_length: 4096
+  temperature: 0.2
+  max_tokens: 512
+  n_threads: 4
+  n_gpu_layers: 0
+data:
+  max_file_size_mb: 200
+  preview_rows: 20
+  auto_detect_dates: true
+analysis:
+  max_execution_seconds: 8
+  max_generated_code_chars: 4000
+  allow_charts: true
+appearance:
+  theme: light
+server:
+  host: 127.0.0.1
+  port: 5000
+  debug: false

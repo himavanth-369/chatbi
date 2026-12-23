@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Model weights (can be multiple GB - never commit these)
+local_models/*.gguf
+
+# Uploaded datasets (user data, not source)
+uploads/*
+!uploads/.gitkeep
+
+# OS / editor cruft
+.DS_Store
+.vscode/
+.idea/
+
+# Runtime files created by install.bat / install.sh / start.bat / ollama scripts
+chatbi.pid
+chatbi_server.log
+chatbi_configured.flag
+ollama.pid
+logs/
+
+# Test cache
+.pytest_cache/
+
+# Credentials and generated/runtime artifacts
+.env
+.streamlit/secrets.toml
+*.bin
+*.log
+*.pid
+chatbi.zip
+static/generated/
+Thumbs.db

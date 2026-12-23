@@ -1,0 +1,20 @@
+Flask>=3.0
+pandas>=2.0
+numpy>=1.24
+matplotlib>=3.7
+openpyxl>=3.1
+PyYAML>=6.0
+
+# Optional: enables real local LLM inference. The app runs fine without it
+# (falls back to a deterministic rule-based demo engine), but install this
+# to actually load and query a GGUF model:
+#
+#     pip install llama-cpp-python
+#
+# It's deliberately NOT installed by plain `pip install -r requirements.txt`
+# because it needs a platform-specific prebuilt wheel or a C++ compiler,
+# which a flat requirements install can't negotiate reliably. install.bat /
+# install.sh install it as their own separate, explicit step with a proper
+# prebuilt-wheel-first fallback strategy and a real verification check - see
+# README.md "Installation" and CODE_GUIDE.md "Windows Installation Strategy".
+# llama-cpp-python>=0.2.79
