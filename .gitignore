@@ -35,3 +35,6 @@ logs/
 chatbi.zip
 static/generated/
 Thumbs.db
+
+# Local settings written by the app (may contain model paths)
+config/config.yaml
