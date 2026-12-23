@@ -35,6 +35,18 @@ python app.py
 
 Open <http://127.0.0.1:5000>, click **Use sample data**, and ask *"What were our top 5 products by revenue?"*
 
+## Screenshots
+
+**Chat:** a question, the computed answer and its chart.
+
+![ChatBI chat view showing top 5 products by revenue](docs/screenshots/chat.png)
+
+**Graph tab:** charts built directly, without a model.
+
+![ChatBI graph tab showing revenue by region](docs/screenshots/graph.png)
+
+<sub>Captured with the bundled sample data and the built-in demo engine.</sub>
+
 ## Why it is built this way
 
 LLMs are unreliable at arithmetic, so ChatBI never asks one to do any. The model only **plans** the analysis as a few lines of pandas. That code is **validated** with Python's AST, **executed** in a separate process with a timeout, and the model then phrases an answer around the computed result.
