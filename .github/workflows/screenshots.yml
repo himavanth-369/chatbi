@@ -1,0 +1,56 @@
+name: Screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/screenshots.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt playwright
+      - run: playwright install --with-deps chromium
+      - name: Capture the running app
+        run: |
+          cat > /tmp/shot.py <<'EOF'
+          import subprocess, sys, time
+          from playwright.sync_api import sync_playwright
+          server = subprocess.Popen([sys.executable, "app.py"])
+          time.sleep(4)
+          try:
+              with sync_playwright() as s:
+                  browser = s.chromium.launch()
+                  page = browser.new_page(viewport={"width": 1280, "height": 820}, device_scale_factor=2)
+                  page.goto("http://127.0.0.1:5000")
+                  page.click("#btn-sample")
+                  page.wait_for_timeout(1500)
+                  page.fill("#chat-input", "What were our top 5 products by revenue?")
+                  page.click("#btn-send")
+                  page.wait_for_timeout(5000)
+                  page.screenshot(path="docs/screenshots/chat.png")
+                  page.click("#tab-btn-graph")
+                  page.select_option("#graph-group-col", "Region")
+                  page.select_option("#graph-metric-col", "Revenue")
+                  page.click("#btn-build-graph")
+                  page.wait_for_timeout(5000)
+                  page.screenshot(path="docs/screenshots/graph.png")
+                  browser.close()
+          finally:
+              server.terminate()
+          EOF
+          python /tmp/shot.py
+      - name: Commit screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/*.png
+          git diff --cached --quiet || git commit -m "docs: add app screenshots"
+          git push

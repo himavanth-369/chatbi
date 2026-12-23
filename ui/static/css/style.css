@@ -321,6 +321,8 @@ body{
   border-bottom:1px solid var(--border);
 }
 
+.main-header .btn{width:auto; flex:none;}
+
 .main-tabs{display:flex; gap:4px;}
 .tab-btn{
   background:transparent;
