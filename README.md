@@ -1,7 +1,43 @@
-# ChatBI — Local Conversational Business Intelligence
+<h1 align="center">ChatBI</h1>
 
-Analyze CSV and Excel datasets using natural-language questions and
-locally running LLMs — offline-first, with no accounts and no cloud calls.
+<p align="center"><b>Ask your spreadsheet questions in plain English, with a local LLM. Your data stays on your machine.</b></p>
+
+<p align="center">
+  <a href="https://github.com/himavanth-369/chatbi/actions/workflows/tests.yml"><img src="https://github.com/himavanth-369/chatbi/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/Flask-3-000000?logo=flask&logoColor=white" alt="Flask 3">
+  <img src="https://img.shields.io/badge/inference-llama.cpp%20%2F%20GGUF-6f42c1" alt="llama.cpp / GGUF">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="#installation">Install</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="CODE_GUIDE.md">Code guide</a> ·
+  <a href="#security-limitations">Security</a>
+</p>
+
+---
+
+## Try it in a minute
+
+No model download needed. A built-in rule-based engine handles common questions.
+
+```bash
+git clone https://github.com/himavanth-369/chatbi.git
+cd chatbi
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+```
+
+Open <http://127.0.0.1:5000>, click **Use sample data**, and ask *"What were our top 5 products by revenue?"*
+
+## Why it is built this way
+
+LLMs are unreliable at arithmetic, so ChatBI never asks one to do any. The model only **plans** the analysis as a few lines of pandas. That code is **validated** with Python's AST, **executed** in a separate process with a timeout, and the model then phrases an answer around the computed result.
 
 Load a CSV or XLSX file, point ChatBI at a local GGUF model (or don't —
 it works without one, using a built-in fallback), and ask questions about
@@ -32,17 +68,11 @@ installing and running ChatBI.
 4. Returns an answer with the real computed numbers, a chart when one is
    useful, and an expandable "Analysis details" panel showing exactly
    what was computed and the generated Python behind it.
-5. Remembers the last few turns of conversation, so a follow-up question
+5. With a GGUF model loaded, passes the last few turns to it, so a follow-up question
    like "which one performed best?" resolves against the previous answer.
 6. If a question can't actually be answered from the data (most often a
    causal "why did X happen" question), says so plainly instead of
    inventing a plausible-sounding cause.
-
-## Screenshots
-
-_Add a screenshot of the chat view with a chart, and one of the model/
-dataset sidebar, before publishing — `ui/static/css/style.css` uses a
-dark, minimal theme that photographs well for a README or LinkedIn post._
 
 ## Features
 
@@ -72,15 +102,17 @@ dark, minimal theme that photographs well for a README or LinkedIn post._
 
 ## Architecture
 
-```
-User
- -> UI
- -> Dataset Loader -> Data Profiler
- -> Conversation Manager
- -> LLM Provider -> Prompt / Planner -> Generated Analysis
- -> Validator -> Executor -> Result
- -> Visualization
- -> Response
+```mermaid
+flowchart LR
+    Q[Question] --> P[Planner<br/>local LLM or demo engine]
+    S[Schema profile<br/>no raw rows] --> P
+    P --> V{AST validator}
+    V -->|rejected| X[Error shown]
+    V -->|safe| E[Sandboxed executor<br/>with timeout]
+    D[(Your CSV / XLSX)] --> E
+    E --> R[Computed result]
+    R --> C[Chart]
+    R --> A[Plain-English answer]
 ```
 
 Full explanation of every stage, every module, the model runtime, the
@@ -156,7 +188,7 @@ change what "Load model" loads or how chat answers questions. See
 
 ### Windows
 
-1. Unzip the project folder anywhere.
+1. Clone the repository, or download it as a ZIP and unzip it.
 2. Double-click **`install.bat`** once. This detects Python, creates a
    private virtual environment, installs the packages in
    `requirements.txt`, and — as its own explicit second step — attempts
@@ -235,6 +267,8 @@ What's the average order value by category?
 Now only for the North region
 Why did revenue decrease in Q2?
 ```
+
+Follow-ups such as *"Now only for the North region"* need a loaded GGUF model: the built-in fallback engine treats each question on its own.
 
 The last one is intentional: ChatBI will tell you it cannot establish
 causation from this dataset rather than guessing at a reason.

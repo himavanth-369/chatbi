@@ -3,6 +3,7 @@ pandas>=2.0
 numpy>=1.24
 matplotlib>=3.7
 openpyxl>=3.1
+xlrd>=2.0
 PyYAML>=6.0
 
 # Optional: enables real local LLM inference. The app runs fine without it
