@@ -1,8 +1,7 @@
 """Tests for core/native_picker.py.
 
-This environment has no tkinter and no display, which is exactly one of
-the two failure modes the module is designed to degrade gracefully from -
-so these tests exercise the real fallback path, not a mocked stand-in.
+tkinter is always faked or blocked here, so the tests never open a real
+dialog and behave the same on every OS.
 """
 import unittest
 from unittest import mock
@@ -13,8 +12,11 @@ from core.native_picker import PickerUnavailableError, pick_gguf_file
 class TestNativePicker(unittest.TestCase):
 
     def test_unavailable_picker_raises_plain_message_not_traceback(self):
-        with self.assertRaises(PickerUnavailableError) as ctx:
-            pick_gguf_file()
+        # A None entry in sys.modules makes the import fail, so no real
+        # dialog can open (and block) on machines that do have a display.
+        with mock.patch.dict("sys.modules", {"tkinter": None}):
+            with self.assertRaises(PickerUnavailableError) as ctx:
+                pick_gguf_file()
         message = str(ctx.exception)
         self.assertNotIn("Traceback", message)
 
